@@ -1,5 +1,5 @@
 import pytest
-from open_quant_utils import position_size, rolling_z_score
+from open_quant_utils import annualized_volatility, position_size, rolling_z_score
 
 
 def test_position_size_basic() -> None:
@@ -28,3 +28,24 @@ def test_rolling_z_score_invalid_period(period: int) -> None:
 def test_rolling_z_score_constant_later_window() -> None:
     with pytest.raises(ValueError, match="zero variance"):
         rolling_z_score([1, 2, 2], 2)
+
+
+def test_annualized_volatility_basic() -> None:
+    returns = [0.01, -0.02, 0.03, 0.0]
+    # sample stdev([0.01, -0.02, 0.03, 0.0]) = sqrt(0.0013 / 3)
+    assert annualized_volatility(returns) == pytest.approx(0.020816659994661327 * (252 ** 0.5))
+    assert annualized_volatility(returns, periods_per_year=12) == pytest.approx(
+        0.020816659994661327 * (12 ** 0.5)
+    )
+
+
+@pytest.mark.parametrize("returns", [[], [0.01]])
+def test_annualized_volatility_too_few_returns(returns: list[float]) -> None:
+    with pytest.raises(ValueError, match="at least 2"):
+        annualized_volatility(returns)
+
+
+@pytest.mark.parametrize("periods", [0, -252, 252.5, True])
+def test_annualized_volatility_invalid_periods(periods: int) -> None:
+    with pytest.raises(ValueError, match="positive integer"):
+        annualized_volatility([0.01, 0.02], periods_per_year=periods)

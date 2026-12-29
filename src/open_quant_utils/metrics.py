@@ -1,6 +1,7 @@
 from __future__ import annotations
 
-from statistics import mean, pstdev
+from math import sqrt
+from statistics import mean, pstdev, stdev
 
 
 def position_size(
@@ -33,3 +34,12 @@ def rolling_z_score(values: list[float], period: int = 20) -> list[float]:
             raise ValueError("window has zero variance")
         scores.append((window[-1] - mean(window)) / deviation)
     return scores
+
+
+def annualized_volatility(returns: list[float], periods_per_year: int = 252) -> float:
+    """Return annualized sample volatility for periodic returns."""
+    if len(returns) < 2:
+        raise ValueError("returns must contain at least 2 values")
+    if type(periods_per_year) is not int or periods_per_year <= 0:
+        raise ValueError("periods_per_year must be a positive integer")
+    return stdev(returns) * sqrt(periods_per_year)
