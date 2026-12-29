@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from statistics import mean, pstdev
+
 
 def position_size(
     account_equity: float,
@@ -16,3 +18,18 @@ def position_size(
     if risk_per_unit == 0:
         raise ValueError("entry_price and stop_price must differ")
     return (account_equity * risk_fraction) / risk_per_unit
+
+
+def rolling_z_score(values: list[float], period: int = 20) -> list[float]:
+    """Return the last value's population z-score for each complete window."""
+    if type(period) is not int or not 2 <= period <= len(values):
+        raise ValueError("period must be an integer from 2 to len(values)")
+
+    scores = []
+    for end in range(period, len(values) + 1):
+        window = values[end - period:end]
+        deviation = pstdev(window)
+        if deviation == 0:
+            raise ValueError("window has zero variance")
+        scores.append((window[-1] - mean(window)) / deviation)
+    return scores
