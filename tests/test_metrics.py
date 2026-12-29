@@ -1,5 +1,5 @@
 import pytest
-from open_quant_utils import annualized_volatility, position_size, rolling_z_score
+from open_quant_utils import annualized_volatility, position_size, rolling_z_score, vwap
 
 
 def test_position_size_basic() -> None:
@@ -49,3 +49,19 @@ def test_annualized_volatility_too_few_returns(returns: list[float]) -> None:
 def test_annualized_volatility_invalid_periods(periods: int) -> None:
     with pytest.raises(ValueError, match="positive integer"):
         annualized_volatility([0.01, 0.02], periods_per_year=periods)
+
+def test_vwap_weights_by_volume() -> None:
+    assert vwap([10.0, 20.0, 30.0], [1.0, 1.0, 2.0]) == pytest.approx(22.5)
+
+
+def test_vwap_ignores_zero_volume_entry() -> None:
+    assert vwap([10.0, 99.0], [5.0, 0.0]) == pytest.approx(10.0)
+
+
+@pytest.mark.parametrize(
+    ("prices", "volumes"),
+    [([1.0, 2.0], [1.0]), ([1.0, 2.0], [2.0, -1.0]), ([1.0], [0.0]), ([], [])],
+)
+def test_vwap_invalid_input(prices: list[float], volumes: list[float]) -> None:
+    with pytest.raises(ValueError):
+        vwap(prices, volumes)

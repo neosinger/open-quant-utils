@@ -43,3 +43,14 @@ def annualized_volatility(returns: list[float], periods_per_year: int = 252) -> 
     if type(periods_per_year) is not int or periods_per_year <= 0:
         raise ValueError("periods_per_year must be a positive integer")
     return stdev(returns) * sqrt(periods_per_year)
+
+def vwap(prices: list[float], volumes: list[float]) -> float:
+    """Return the cumulative volume-weighted average price."""
+    if len(prices) != len(volumes):
+        raise ValueError("prices and volumes must have the same length")
+    if any(volume < 0 for volume in volumes):
+        raise ValueError("volumes must not be negative")
+    total_volume = sum(volumes)
+    if total_volume == 0:
+        raise ValueError("total volume must be positive")
+    return sum(p * v for p, v in zip(prices, volumes)) / total_volume
